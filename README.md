@@ -25,6 +25,14 @@
 
 ---
 
+## 🚀 Host Your Own UFO Future Server
+
+Running massive AE2 autocrafting networks, Stellar Nexus simulations, and endgame multiblocks? Get **25% OFF** your server with **MintServers** using code **`RAISHXN`**.
+
+[![MintServers Official Partner - 25% OFF with code RAISHXN](https://raw.githubusercontent.com/Raishxn/UFO-Future-1.21.1/main/docs/image/mintservers-banner.png)](https://mintservers.com/aff/raishxn)
+
+---
+
 ## ✨ Features
 
 ### 🏗️ The Multiblock Line
