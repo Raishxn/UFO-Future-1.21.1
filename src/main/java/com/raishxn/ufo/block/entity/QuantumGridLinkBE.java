@@ -556,8 +556,18 @@ public final class QuantumGridLinkBE extends AENetworkedBlockEntity
     }
 
     private void reinject(MEStorage storage, Map<AEKey, Long> stacks) {
+        Map<AEKey, Long> leftover = null;
         for (Map.Entry<AEKey, Long> stack : stacks.entrySet()) {
-            storage.insert(stack.getKey(), stack.getValue(), Actionable.MODULATE, actionSource);
+            long requested = stack.getValue();
+            long inserted = storage.insert(stack.getKey(), requested, Actionable.MODULATE, actionSource);
+            if (inserted < requested) {
+                if (leftover == null) leftover = new LinkedHashMap<>();
+                leftover.merge(stack.getKey(), requested - inserted, QuantumGridLinkBE::saturatingAdd);
+            }
+        }
+        if (leftover != null && !leftover.isEmpty()) {
+            pendingCraftingRoutes.add(leftover);
+            setChanged();
         }
     }
 

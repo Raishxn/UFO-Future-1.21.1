@@ -23,7 +23,8 @@ public class AEBigIntegerCellHandler implements ICellHandler
     @Override
     public @Nullable StorageCell getCellInventory(ItemStack itemStack, @Nullable ISaveProvider iSaveProvider)
     {
-        if(ServerLifecycleHooks.getCurrentServer() == null) return null;
+        var server = ServerLifecycleHooks.getCurrentServer();
+        if(server == null || !server.isSameThread()) return null;
         if(!(itemStack.getItem() instanceof IAEBigIntegerCell cellItem)) return null;
         if(itemStack.getCount() != 1) return null;
 

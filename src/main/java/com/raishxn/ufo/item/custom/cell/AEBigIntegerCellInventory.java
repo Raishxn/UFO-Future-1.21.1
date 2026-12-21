@@ -33,6 +33,8 @@ public class AEBigIntegerCellInventory implements StorageCell
     private final @NotNull ItemStack itemStack;
     private final @NotNull IAEBigIntegerCell cellType;
     private final @Nullable ISaveProvider saveContainer;
+    private final IPartitionList partitionList;
+    private final IncludeExclude partitionMode;
     private BigInteger totalAmountCached;
     private BigInteger usedBytesCached;
     private boolean isPersisted = false;
@@ -58,6 +60,22 @@ public class AEBigIntegerCellInventory implements StorageCell
 
         this.totalAmountCached = totalAmount;
         recalculateUsedBytes();
+
+        final IUpgradeInventory upgrades = cellType.getUpgrades(itemStack);
+        final boolean hasInverter = upgrades.isInstalled(AEItems.INVERTER_CARD);
+        final boolean hasFuzzy = upgrades.isInstalled(AEItems.FUZZY_CARD);
+        ConfigInventory config = null;
+        FuzzyMode fuzzyMode = FuzzyMode.IGNORE_ALL;
+        if (cellType instanceof ICellWorkbenchItem cellWorkbenchItem)
+        {
+            config = cellWorkbenchItem.getConfigInventory(itemStack);
+            if (hasFuzzy) fuzzyMode = cellWorkbenchItem.getFuzzyMode(itemStack);
+        }
+        this.partitionMode = hasInverter ? IncludeExclude.BLACKLIST : IncludeExclude.WHITELIST;
+        IPartitionList.Builder partitionBuilder = IPartitionList.builder();
+        if (hasFuzzy) partitionBuilder.fuzzyMode(fuzzyMode);
+        if (config != null) partitionBuilder.addAll(config.keySet());
+        this.partitionList = partitionBuilder.build();
         updateItemTooltipState();
     }
     @Override
@@ -93,7 +111,7 @@ public class AEBigIntegerCellInventory implements StorageCell
     @Override
     public boolean canFitInsideCell()
     {
-        return true;
+        return storage.isEmpty();
     }
     @Override
     public void persist()
@@ -200,24 +218,7 @@ public class AEBigIntegerCellInventory implements StorageCell
     }
     private boolean matchesPartitionAndUpgrades(AEKey what)
     {
-        // 升级槽
-        final IUpgradeInventory upgrades = cellType.getUpgrades(itemStack);
-        final boolean hasInverter = upgrades.isInstalled(AEItems.INVERTER_CARD);
-        final boolean hasFuzzy = upgrades.isInstalled(AEItems.FUZZY_CARD);
-
-        // 分区配置
-        ConfigInventory config = null;
-        FuzzyMode fuzzyMode = FuzzyMode.IGNORE_ALL;
-        if (cellType instanceof ICellWorkbenchItem cellWorkbenchItem)
-        {
-            config = cellWorkbenchItem.getConfigInventory(itemStack);
-            if (hasFuzzy) fuzzyMode = cellWorkbenchItem.getFuzzyMode(itemStack);
-        }
-        IncludeExclude mode = hasInverter ? IncludeExclude.BLACKLIST : IncludeExclude.WHITELIST;
-        IPartitionList.Builder partitionBuilder = IPartitionList.builder();
-        if (hasFuzzy) partitionBuilder.fuzzyMode(fuzzyMode);
-        if (config != null) partitionBuilder.addAll(config.keySet());
-        return partitionBuilder.build().matchesFilter(what, mode);
+        return partitionList.matchesFilter(what, partitionMode);
     }
     private void markChanged()
     {

@@ -16,6 +16,7 @@ public interface NexusCraftingUnitOwnership {
         NexusCraftingUnitOwnership ownership = (NexusCraftingUnitOwnership) unit;
         BlockPos controllerPos = ownership.ufo$getNexusController();
         if (controllerPos == null || unit.getLevel() == null) return false;
+        if (!unit.getLevel().isLoaded(controllerPos)) return true;
         if (LoadedBlockEntityLookup.get(unit.getLevel(), controllerPos) instanceof QuantumComputationNexusControllerBE controller
                 && controller.canOwnModuleAt(unit.getBlockPos())) {
             return true;

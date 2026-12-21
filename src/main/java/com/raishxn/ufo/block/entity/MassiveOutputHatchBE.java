@@ -544,8 +544,12 @@ public class MassiveOutputHatchBE extends AENetworkedBlockEntity
         this.externalEnergy.restore(tag.getDouble("externalEnergyAE"));
         this.totalInjected = tag.getLong("totalInjected");
         this.lastInjectionAmount = tag.getLong("lastInjection");
-        this.storedChemicalId = tag.contains("storedChemicalId") ? net.minecraft.resources.ResourceLocation.parse(tag.getString("storedChemicalId")) : null;
-        this.storedChemicalAmount = this.storedChemicalId == null ? 0L : tag.getLong("storedChemicalAmount");
+        this.storedChemicalId = tag.contains("storedChemicalId")
+                ? net.minecraft.resources.ResourceLocation.tryParse(tag.getString("storedChemicalId"))
+                : null;
+        this.storedChemicalAmount = this.storedChemicalId == null
+                ? 0L
+                : Math.clamp(tag.getLong("storedChemicalAmount"), 0L, CHEMICAL_CAPACITY);
         Fluid coolant = Fluids.EMPTY;
         if (tag.contains("coolantFluid")) {
             net.minecraft.resources.ResourceLocation coolantId = net.minecraft.resources.ResourceLocation.tryParse(tag.getString("coolantFluid"));

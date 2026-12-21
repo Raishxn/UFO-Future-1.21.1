@@ -83,9 +83,10 @@ public class ModEvents {
 
                 // Simula os drops que aconteceriam (agora considerando a Fortuna aplicada acima)
                 List<ItemStack> drops = Block.getDrops(state, level, pos, level.getBlockEntity(pos), player, stack);
+                List<ItemStack> finalDrops = new java.util.ArrayList<>(drops.size());
                 boolean smelledAny = false;
 
-                // Tenta smeltar os drops
+                // Tenta smeltar os drops sem spawnar antes de confirmar o cancelamento do evento
                 for (ItemStack drop : drops) {
                     Optional<net.minecraft.world.item.crafting.RecipeHolder<SmeltingRecipe>> recipe = level.getRecipeManager()
                             .getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(drop), level);
@@ -94,22 +95,23 @@ public class ModEvents {
                         ItemStack result = recipe.get().value().getResultItem(level.registryAccess()).copy();
                         result.setCount(drop.getCount()); // Mantém a quantidade multiplicada pela fortuna
 
-                        spawnItem(level, pos, result);
+                        finalDrops.add(result);
                         smelledAny = true;
                     } else {
-                        spawnItem(level, pos, drop); // Drop normal se não tiver receita
+                        finalDrops.add(drop); // Drop normal se não tiver receita
                     }
                 }
 
-                if (smelledAny) {
-                    // Consome energia extra pelo processo
-                    consumeEnergyDirect(stack, 50);
+                if (smelledAny && com.raishxn.ufo.util.EnergyToolHelper.hasEnoughEnergy(stack, 50, false)) {
+                    for (ItemStack drop : finalDrops) {
+                        spawnItem(level, pos, drop);
+                    }
 
                     // Impede o drop vanilla (já dropamos manualmente)
                     event.setCanceled(true);
 
-                    // Destrói o bloco manualmente (sem drops vanilla e evitando sons duplicados se possível)
-                    level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                    // Destrói o bloco manualmente (remove block entity corretamente, sem drops vanilla)
+                    level.removeBlock(pos, false);
                 }
             }
         }

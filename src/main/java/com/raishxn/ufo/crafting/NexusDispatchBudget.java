@@ -41,7 +41,7 @@ final class NexusDispatchBudget {
         // Keep at least one lane per active job when the buffer is critical. The old policy
         // collapsed the entire pool to a single dispatch and starved every other job.
         int minimum = Math.max(1, Math.min(window, jobCount));
-        double ratio = storedPower <= 0.0D ? 0.0D : storedPower / maxStoredPower;
+        double ratio = !(storedPower > 0.0D) ? 0.0D : storedPower / maxStoredPower;
         if (ratio < 0.10D) return minimum;
         if (ratio < 0.25D) return Math.max(minimum, window / 8);
         if (ratio < 0.50D) return Math.max(minimum, window / 2);

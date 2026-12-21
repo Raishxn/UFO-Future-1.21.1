@@ -29,6 +29,8 @@ import java.util.List;
 
 public class InfinityGenesisCellInventory implements StorageCell {
     public static final ICellHandler HANDLER = new Handler();
+    /** Hard cap on distinct learned keys stored directly inside the ItemStack component. */
+    public static final int MAX_LEARNED_TYPES = 1024;
 
     private final ItemStack stack;
     private final @Nullable ISaveProvider saveProvider;
@@ -60,12 +62,18 @@ public class InfinityGenesisCellInventory implements StorageCell {
             return 0;
         }
 
-        if (mode == Actionable.MODULATE && !contains(what)) {
-            var learned = new ArrayList<>(getLearnedStacks());
-            learned.add(new GenericStack(what, 1));
-            stack.set(ModDataComponents.INFINITY_GENESIS_CELL_KEYS.get(), learned);
-            if (saveProvider != null) {
-                saveProvider.saveChanges();
+        if (!contains(what)) {
+            var current = getLearnedStacks();
+            if (current.size() >= MAX_LEARNED_TYPES) {
+                return 0;
+            }
+            if (mode == Actionable.MODULATE) {
+                var learned = new ArrayList<>(current);
+                learned.add(new GenericStack(what, 1));
+                stack.set(ModDataComponents.INFINITY_GENESIS_CELL_KEYS.get(), learned);
+                if (saveProvider != null) {
+                    saveProvider.saveChanges();
+                }
             }
         }
 

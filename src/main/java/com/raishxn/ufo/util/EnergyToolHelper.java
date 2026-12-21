@@ -33,7 +33,10 @@ public class EnergyToolHelper {
      * @return true se houver energia suficiente, false caso contrário.
      */
     public static boolean hasEnoughEnergy(ItemStack stack, int amount, boolean simulate) {
-        return extractEnergy(stack, amount, simulate) >= amount;
+        if (extractEnergy(stack, amount, true) < amount) {
+            return false;
+        }
+        return simulate || extractEnergy(stack, amount, false) >= amount;
     }
 
     /**

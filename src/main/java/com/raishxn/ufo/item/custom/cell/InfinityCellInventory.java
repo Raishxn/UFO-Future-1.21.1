@@ -37,11 +37,13 @@ public class InfinityCellInventory implements StorageCell {
 
     @Override
     public long insert(AEKey what, long amount, Actionable mode, IActionSource source) {
+        if (amount <= 0 || what == null) return 0;
         return what.equals(this.record) ? amount : 0;
     }
 
     @Override
     public long extract(AEKey what, long amount, Actionable mode, IActionSource source) {
+        if (amount <= 0 || what == null) return 0;
         return what.equals(this.record) ? amount : 0;
     }
 

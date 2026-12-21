@@ -62,6 +62,8 @@ public class DimensionalMatterAssemblerMenu extends UpgradeableMenu<DimensionalM
     public com.raishxn.ufo.screen.MultiblockSupplyStatus supplyStatus =
             com.raishxn.ufo.screen.MultiblockSupplyStatus.EMPTY;
 
+    private final appeng.api.stacks.GenericStack[] lastSyncedTanks = new appeng.api.stacks.GenericStack[4];
+
     public final int INPUT_FLUID_SIZE = 16;
     public final int OUTPUT_FLUID_SIZE = 16;
 
@@ -109,12 +111,16 @@ public class DimensionalMatterAssemblerMenu extends UpgradeableMenu<DimensionalM
             this.overloadTimer = getHost().getOverloadTimer();
             this.supplyStatus = getHost().getSupplyStatus();
 
-            // Sincronizar tanques 0, 1 (Outputs) e 2, 3 (Inputs)
+            // Sincronizar tanques 0, 1 (Outputs) e 2, 3 (Inputs) apenas quando houver mudança
             for (int i = 0; i < 4; i++) {
                 var genFluid = this.getHost().getTank().getStack(i);
+                if (java.util.Objects.equals(genFluid, this.lastSyncedTanks[i])) {
+                    continue;
+                }
+                this.lastSyncedTanks[i] = genFluid;
                 FluidStack fluidStack = FluidStack.EMPTY;
-                if (genFluid != null && genFluid.what() != null) {
-                    fluidStack = ((AEFluidKey) genFluid.what()).toStack(((int) genFluid.amount()));
+                if (genFluid != null && genFluid.what() instanceof AEFluidKey fluidKey && genFluid.amount() > 0L) {
+                    fluidStack = fluidKey.toStack((int) Math.min(genFluid.amount(), Integer.MAX_VALUE));
                 }
                 sendPacketToClient(new FluidTankStackUpdatePacket(i, fluidStack));
             }
@@ -198,7 +204,7 @@ public class DimensionalMatterAssemblerMenu extends UpgradeableMenu<DimensionalM
             if (fluidCap != null) {
                 FluidStack simulated = fluidCap.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.SIMULATE);
                 if (!simulated.isEmpty()) {
-                    AEFluidKey fluidKey = AEFluidKey.of(simulated.getFluid());
+                    AEFluidKey fluidKey = AEFluidKey.of(simulated);
                     var currentStack = tank.getStack(tankIndex);
 
                     // Check if slot is empty or has the same fluid

@@ -115,6 +115,14 @@ public final class AggregateCraftingExecutor {
                         requirement.getKey(), Long.MAX_VALUE, Actionable.SIMULATE);
                 copies = Math.min(copies, saturatingAdd(1L, availableAfterFirst / perCopy));
             }
+            for (var output : expectedOutputs) {
+                long perCopy = output.getLongValue();
+                if (perCopy > 0L) copies = Math.min(copies, Long.MAX_VALUE / perCopy);
+            }
+            for (var container : expectedContainers) {
+                long perCopy = container.getLongValue();
+                if (perCopy > 0L) copies = Math.min(copies, Long.MAX_VALUE / perCopy);
+            }
 
             double energyMultiplier = aggregateProvider.getAggregateEnergyMultiplier();
             if (!(energyMultiplier > 0.0D) || !Double.isFinite(energyMultiplier)) energyMultiplier = 1.0D;
@@ -143,8 +151,13 @@ public final class AggregateCraftingExecutor {
             long leftover;
             try {
                 leftover = aggregateProvider.pushAggregate(details, oneCopyInputs, copies);
-            } catch (RuntimeException ignored) {
-                leftover = copies;
+            } catch (RuntimeException failure) {
+                // Do not blindly reinject inputs after an exception: the provider may have mutated
+                // its own state before throwing, which would duplicate items if reinjected.
+                com.mojang.logging.LogUtils.getLogger().error(
+                        "Aggregate crafting provider {} threw during pushAggregate for {} copies of {}; assuming accepted to prevent duplication.",
+                        aggregateProvider.getClass().getName(), copies, details, failure);
+                leftover = 0L;
             }
             if (leftover < 0L || leftover > copies) leftover = copies;
             long accepted = copies - leftover;

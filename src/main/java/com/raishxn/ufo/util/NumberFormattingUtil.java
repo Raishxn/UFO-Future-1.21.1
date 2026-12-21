@@ -6,11 +6,13 @@ import java.util.Locale;
 
 public class NumberFormattingUtil {
 
-    private static final DecimalFormat COMPACT_FORMAT = new DecimalFormat("#.##");
+    private static final ThreadLocal<DecimalFormat> COMPACT_FORMAT =
+            ThreadLocal.withInitial(() -> new DecimalFormat("#.##"));
     private static final String[] SI_UNITS = {"", "K", "M", "G", "T", "P", "E"}; // Base 1000
 
     // Formato com separador de milhares (ex: 1.024.000)
-    private static final NumberFormat DETAILED_FORMAT = NumberFormat.getNumberInstance(Locale.US);
+    private static final ThreadLocal<NumberFormat> DETAILED_FORMAT =
+            ThreadLocal.withInitial(() -> NumberFormat.getNumberInstance(Locale.US));
 
     /**
      * Formata um número grande em uma forma compacta (ex: 1.2M, 3.5G).
@@ -23,13 +25,13 @@ public class NumberFormattingUtil {
             unit = SI_UNITS.length - 1;
         }
         double value = bytes / Math.pow(1024, unit);
-        return COMPACT_FORMAT.format(value) + SI_UNITS[unit];
+        return COMPACT_FORMAT.get().format(value) + SI_UNITS[unit];
     }
 
     /**
      * Formata um número com separadores de milhar.
      */
     public static String formatNumberWithCommas(long number) {
-        return DETAILED_FORMAT.format(number);
+        return DETAILED_FORMAT.get().format(number);
     }
 }
