@@ -14,7 +14,7 @@ import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 public abstract class TranscendingMatterFluid extends BaseFlowingFluid {
     public static final Properties PROPERTIES = new Properties(
             ModFluidTypes.TRANSCENDING_MATTER_FLUID_TYPE,
-            ModFluids.SOURCE_NEUTRON_STAR_FRAGMENT_FLUID,
+            ModFluids.SOURCE_TRANSCENDING_MATTER_FLUID,
             ModFluids.FLOWING_TRANSCENDING_MATTER_FLUID
     )
             .slopeFindDistance(2)
